@@ -1,0 +1,10 @@
+# Only the integrated site is published. Keep reference material and tools local.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/assets/
+/assets/local/
+**/.DS_Store
+**/Thumbs.db
+**/.env*

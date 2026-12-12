@@ -1,0 +1,57 @@
+@import url('depth.css');
+@font-face{font-family:Display;src:url('../fonts/NeueHaasDisplay_Roman-s.p.0ykdwddnvy5f_.woff2')}
+#hero-section{overflow:clip!important}
+#sticky-wrap .main-banner{display:none!important}
+.combined-intro{height:420vh;background:#ccc8bc;color:#1f2822}
+.intro-sticky,.portal-pin{height:100vh;position:sticky;top:0;overflow:hidden}
+.intro-light,.intro-copy{position:absolute;inset:0}
+.intro-light.flat,.failed .intro-light{background:url('../images/arch.svg') center/30% auto no-repeat}
+.intro-copy h1{position:absolute;top:11%;left:2.5%;font-size:6.25vw;line-height:.95;letter-spacing:-.055em;font-weight:400}
+.intro-copy h1 span{font-family:Display}
+.intro-copy div{display:flex;gap:2vw;position:absolute;left:2.5%;top:calc(11% + 13.5vw)}
+.intro-copy a{border-bottom:1px solid #27342e77;padding:10px 0;width:15vw;color:inherit;font-size:14px}
+.intro-copy p{position:absolute;right:4%;bottom:6%;line-height:1.55;font-size:17px}
+#selected-works .portal-pin{margin-bottom:-100vh;pointer-events:none;background:#181c1d}
+.portal-pin iframe{height:100%;width:100%;border:none;display:block}
+#selected-works:not(.no-passage) .fallback-title{display:none}
+.p-selected .p-project{position:relative;z-index:2}
+.passage.entry{height:1148vh}.passage.exchange{height:1368vh}.passage.exit{height:240vh}
+.no-passage .portal-pin,.no-passage .passage{display:none}
+@media(max-width:700px){.intro-copy h1{top:15%;left:6%;font-size:12vw}.intro-copy div{top:calc(15% + 27vw);left:6%}.intro-copy a{width:37vw;font-size:12px}.intro-copy p{font-size:14px;right:7%}}
+@media(prefers-reduced-motion:reduce){.combined-intro{height:100vh}.intro-copy{opacity:1!important}}
+.home-about{display:none!important}
+#vision-section,#vision-section #s3-text{height:auto;min-height:0;background:var(--plaster);color:var(--ink);mix-blend-mode:normal}
+#vision-section #s3-text{padding:0;justify-content:center}
+#vision-section .stripes-container,#vision-section #s3-text>.tr__container{display:none}
+#vision-section #s3-text .vision-motto{padding:clamp(54px,8vh,112px) 0;width:100%;overflow:hidden}
+#vision-section .marquee-text-item{font-size:clamp(72px,12vw,240px);letter-spacing:-.06em;line-height:1.08}
+#vision-section .mrquee-text svg{color:var(--brass);width:clamp(32px,5vw,100px);height:auto}
+@media(prefers-reduced-motion:reduce){
+  #vision-section #s3-text{padding:9vh 6vw}
+}
+.combined-intro{height:340vh;background:#d2d2d2}
+#keyfacts-section{background:linear-gradient(#d2d2d2,#fff)}
+#selected-works .portal-pin{isolation:isolate;margin-bottom:0}
+#selected-works:not(.no-passage) .passage.entry{margin-top:-100vh}
+.passage.exit{height:242vh}
+#selected-works:not(.no-passage) + #other-works:has(#dribbble-gallery){margin-top:-100vh;scroll-margin-top:-100vh;position:relative;z-index:10}
+#skills #c,#skills #trionn-services video,#skills #trionn-services .tr__container,[id=trionn-services] .bg-white{display:none!important}
+#skills #trionn-services>div:not(.tools-index){background:#191919!important}
+.tools-index{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#eee;pointer-events:none}
+.tools-index h2{font-family:Display;font-size:4.6vw;letter-spacing:-.05em;line-height:1;text-align:center;margin-bottom:3vw;text-transform:uppercase}
+.tools-groups{display:flex;justify-content:center;gap:2vw;font-size:clamp(13px,1.04vw,21px);line-height:1.85}
+.tools-groups span,.tools-groups strong{display:block}
+.tools-groups strong{text-transform:uppercase;font-size:.82em;color:#a7cfce;letter-spacing:.05em;margin-bottom:.65em}
+#skills .svc-card .card-inner{background:#101010eb}
+#skills .tools-index{z-index:5}
+#skills .svc-card .card-inner{padding:clamp(18px,2vw,36px);min-height:0}
+#skills .svc-card .card-svg-icon{width:4vw;height:4vw}
+#skills .svc-card p{margin-top:1.25em;font-size:clamp(14px,1.05vw,18px)}
+@media(max-width:959px){
+.tools-index{place-items:start center;padding-top:12vh}
+.tools-index h2{font-size:10vw;margin-bottom:4vw}
+.tools-groups{gap:6vw}
+#skills .side-tools{clip-path:inset(35vh 0 0)}
+#skills .svc-card{top:17vh}
+#skills .svc-card .card-svg-icon{width:45px;height:45px}
+}
