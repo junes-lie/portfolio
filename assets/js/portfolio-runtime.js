@@ -78,7 +78,7 @@ window.installPortfolio = function (React, jsx, gsap, ScrollTrigger, useReady) {
   const works=[['osulloc.jpeg','오설록','WEB DESIGN','웹 시안 디자인'],['pizzahut.png','피자헛','UI DESIGN','모바일 앱 리디자인'],['exhibition.jpeg','전시 카드뉴스','GRAPHIC DESIGN','카드뉴스 구성·디자인'],['diary.jpeg','삿포로 여행 기록','GRAPHIC DESIGN','개인 작업 · Photoshop']];
   const workList=`<div class="tr__container p-work-fallback" ><div class="p-work-grid">${works.map(([file,title,type,role])=>`<figure>${image(file,title)}<figcaption><h3>${title}</h3><span>${type}</span><p>${role}</p></figcaption></figure>`).join('')}</div></div>`;
   const historyEntries=window.PortfolioData.history;
-  const history=`<div class="p-history-stage"><header class="p-history-intro"><span class="p-kicker">06 / HISTORY</span><h2>나를 이루는<br>경험들.</h2></header><div class="history-sun" aria-hidden="true"></div><div class="p-history-orbit" aria-hidden="true">${historyEntries.flatMap(([title,type],i)=>[0,1].map(j=>`<div class="p-history-card" data-topic="${i}"><span>${type}</span><strong>${j?['전공','GUI 제작','평가 도구','차량 제어','UI/UX','표지 디자인','스케이트'][i]:title}</strong><small>${String(i+1).padStart(2,'0')}</small></div>`)).join('')}</div><div class="p-history-stories">${historyEntries.map(([title,type,body],i)=>`<article class="p-history-topic" data-topic="${i}"><span class="p-kicker">${type}</span><h3>${title}</h3><p>${body}</p></article>`).join('')}</div></div>`;
+  const history=`<div class="p-history-stage"><header class="p-history-intro"><span class="p-kicker">06 / HISTORY</span><h2>나를 이루는<br>경험들.</h2></header><div class="history-sun" aria-hidden="true"></div><div class="p-history-orbit" aria-hidden="true">${historyEntries.map(([title,type],i)=>`<div class="history-spoke"><div class="p-history-card" data-topic="${i}"><span>${type}</span><strong>${title}</strong><small>${String(i+1).padStart(2,'0')}</small></div></div>`).join('')}</div><div class="p-history-stories">${historyEntries.map(([title,type,body,heading],i)=>`<article class="p-history-topic" data-topic="${i}"><span class="p-kicker">${type}</span><h3>${heading}</h3><p>${body}</p></article>`).join('')}</div></div>`;
   const career=`<div class="tr__container"><span class="p-kicker">07 / CAREER GOAL</span><div class="p-career-intro"><h2>고르는 순간부터<br><span class="p-keep-phrase">즐거울 수 있도록.</span></h2><p>조건을 비교하고 취향에 맞는 것을 발견하는 과정을 좋아합니다. 선택에 필요한 정보가 제때 보이고, 조금 더 둘러보고 싶은 서비스를 만들고 싶습니다.</p></div><div class="p-faq">${[
     ['어떤 분야에 관심이 있나요?','출판과 게임, OTT, 커머스에 관심이 있습니다. 책 한 권이나 노래 한 곡을 발견하고, 내 취향에 맞을지 살피는 순간에 특히 관심이 갑니다. 이음에서는 내 목소리에 어울리는 곡을 찾는 과정부터 설계했습니다.'],
     ['어떤 경험을 만들고 싶나요?','사용자가 화면의 사용법을 익히는 데 쓰는 시간을 줄이고, 그 사람이 원래 즐기고 싶었던 활동에 집중하게 하는 것입니다. 동시에 평범한 일상에 작은 재미를 주는 디자인을 하고 싶습니다.'],
@@ -98,11 +98,14 @@ window.installPortfolio = function (React, jsx, gsap, ScrollTrigger, useReady) {
             const cards=[...root.current.querySelectorAll('.p-history-card')],stories=[...root.current.querySelectorAll('.p-history-topic')];
             const mobile=innerWidth<768,w=innerWidth,ht=innerHeight,n=cards.length;
             const radius=Math.min(w*.29,ht*.29),largeRadius=mobile&&ht>w?Math.max(w*.88,ht*.38):Math.max(w*.52,ht*.62);
-            const angle=i=>i/n*Math.PI*2;
+              const half=Math.floor(n/2), step=180/n;
+              const slot=i=>i>half?i-n:i;
+              const angle=i=>slot(i)*Math.PI*2/n;
+              const rowScale=Math.min(1.05,w*.84/n/cards[0].offsetWidth);
             gsap.set(stories,{opacity:0,visibility:'hidden'});
             // Distribute the topic cards around the introduction, keeping its center readable.
-            const scatter=[[-.38,-.31],[-.12,-.36],[.14,-.3],[.38,-.37],[-.34,-.12],[.34,-.09],[-.38,.15],[.37,.17],[-.34,.36],[-.1,.31],[.16,.37],[.36,.32],[-.17,-.2],[.15,.23]];
-            cards.forEach((card,i)=>gsap.set(card,{x:scatter[i%scatter.length][0]*w,y:scatter[i%scatter.length][1]*ht,rotation:(i%3-1)*8,scale:mobile?.65:.7}));
+              const scatter=[[-.34,-.22],[-.05,-.31],[.31,-.24],[.34,.13],[.13,.33],[-.16,.25],[-.36,.08]];
+              cards.forEach((card,i)=>gsap.set(card,{x:scatter[i][0]*w,y:scatter[i][1]*ht,rotation:[-9,4,11,-6,8,-7,5][i],scale:mobile?.82:.9}));
             const introText=[...root.current.querySelectorAll('.p-history-intro .p-kicker,.p-history-intro h2')].map(e=>e.getBoundingClientRect());
             const titleBox={left:Math.min(...introText.map(r=>r.left))-16,right:Math.max(...introText.map(r=>r.right))+16,top:Math.min(...introText.map(r=>r.top))-20,bottom:Math.max(...introText.map(r=>r.bottom))+20};
             cards.forEach(card=>{
@@ -115,15 +118,19 @@ window.installPortfolio = function (React, jsx, gsap, ScrollTrigger, useReady) {
             const tl=gsap.timeline({scrollTrigger:{trigger:root.current,start:'top top',end:()=>'+='+innerHeight*(historyEntries.length+3),pin:stage,scrub:true,invalidateOnRefresh:true}});
             tl.to(root.current.querySelector('header'),{opacity:0,duration:.4},.25);
             cards.forEach((card,i)=>{
-              tl.to(card,{x:(i-(n-1)/2)*w*.92/n,y:0,rotation:0,scale:mobile?.38:.5,duration:1},.6);
-              tl.to(card,{x:Math.sin(angle(i))*radius,y:-Math.cos(angle(i))*radius,rotation:i/n*360,scale:mobile?.55:.8,duration:1.04,ease:'power2.inOut'},2.04);
-              tl.to(card,{x:Math.sin(angle(i))*largeRadius,y:-Math.cos(angle(i))*largeRadius,scale:mobile?1:1.2,duration:1.2},3.2);
+                tl.to(card,{x:(i-half)*w*.92/n,y:0,rotation:0,scale:rowScale,duration:1},.6);
+                tl.to(card,{x:Math.sin(angle(i))*radius,y:-Math.cos(angle(i))*radius,rotation:slot(i)*2*step,scale:mobile?.78:.96,duration:1.04,ease:'power2.inOut'},2.04);
+                const arc=angle(i)/2;
+                tl.to(card,{x:Math.sin(arc)*largeRadius,y:-Math.cos(arc)*largeRadius,rotation:slot(i)*step,scale:mobile?1:1.2,duration:1.2},3.2);
+                // Wrap the outermost card only while outside the visible arc.
+                const crossing=slot(i)+half+1;
+                if(crossing<n)tl.set(card.parentNode,{rotation:180},4.2+crossing*1.4+.16);
             });
-            tl.to(orbit,{y:largeRadius-ht*.22,duration:1.2},3.2);
+              tl.to(orbit,{y:largeRadius-ht*.22,duration:1.2},3.2);
             stories.forEach((story,i)=>{
               const at=4.2+i*1.4;
               // Finish selecting the topic before its story appears; reverse scroll retraces this order.
-              tl.to(orbit,{rotation:-i/historyEntries.length*360,duration:.32,ease:'power1.inOut'},at);
+                tl.to(orbit,{rotation:-i*step,duration:.32,ease:'power1.inOut'},at);
               tl.set(story,{visibility:'visible'},at+.14).to(story,{opacity:1,duration:.18},at+.14);
               // Clear the outgoing text before the next story enters this same space.
               if(i<stories.length-1)tl.to(story,{opacity:0,duration:.2},at+1.31).set(story,{visibility:'hidden'},at+1.51);

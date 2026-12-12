@@ -75,10 +75,13 @@
 .history-sun{position:absolute;left:50%;top:var(--rise,50%);width:min(82vw,103vh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(var(--angle,0deg)) scale(calc(.7 + var(--orbit,0)*.68));background:linear-gradient(135deg,#fff6d9a8,transparent 58%);box-shadow:inset 1px 1px #fff8,0 36px 80px #7151290f}
 .history-sun:before{content:'';position:absolute;left:15%;top:13%;width:4%;aspect-ratio:1;border-radius:50%;background:#b3653a;box-shadow:0 0 22px #ffb868ad}
 #history .p-history-card{color:#312c23;border-radius:2px;border:0;background:linear-gradient(120deg,#fff6e3,#e5d8c3);box-shadow:var(--cast,0px) 18px 28px #4f3c2329,0 2px 2px #594c3429;backface-visibility:hidden}
-#history .p-history-card:nth-child(3n+1){background:linear-gradient(135deg,#444438,#262b25);color:#fff4df}
-#history .p-history-card:nth-child(3n+2){background:linear-gradient(125deg,#e5c499,#c69f75)}
+#history .history-spoke:nth-child(3n+1) .p-history-card{background:linear-gradient(135deg,#444438,#262b25);color:#fff4df}
+#history .history-spoke:nth-child(3n+2) .p-history-card{background:linear-gradient(125deg,#e5c499,#c69f75)}
+#history .p-history-card span{word-break:keep-all;text-wrap:balance}
 #history .p-history-card strong{font-size:clamp(14px,1.15vw,20px);letter-spacing:-.045em}
-#history .p-history-topic p{color:#38372f}
+#history .history-spoke{position:absolute;inset:0}
+#history .p-history-topic :is(h3,p){word-break:keep-all;text-wrap:balance}
+#history .p-history-topic p{color:#38372f;text-wrap:pretty}
 #career-goal{background:linear-gradient(#eee7d7,transparent 24%,transparent 78%,#c1b69d),radial-gradient(ellipse at var(--ray,40%) 30%,#fff6dd,#d9cfb8 79%);color:var(--ink);padding:13vh 0}
 #career-goal .p-career-intro{margin:5vh 0 9vh;gap:5vw}
 #career-goal .p-faq details{border-color:#413b3152;position:relative}
@@ -87,6 +90,7 @@
 #career-goal .p-faq summary b{width:34px;height:34px;overflow:hidden;font-size:0;border-radius:50%;border:1px solid;box-shadow:inset 8px 0 currentColor;transition:.45s}
 #career-goal .p-faq [open] summary b{transform:rotate(160deg);background:#ac5426;color:#ac5426;box-shadow:0 0 24px #e5a04e77}
 #career-goal .p-faq [open] h3{color:#873c19}
+#career-goal{padding-top:max(13vh,108px)}
 #career-goal .p-faq details>p{animation:answer .45s ease-out both;max-width:50em}
 @keyframes answer{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 #site-footer{background:linear-gradient(#c1b69d,transparent 32%),radial-gradient(ellipse at var(--sun-x,54%) 42%,#ffe5b1,#d9c6a1 40%,#aa9b80 88%)}
@@ -125,6 +129,10 @@
 #site-footer .p-footer-name{font-size:min(25vw,30vh);padding-top:3.5vh}
 #site-footer .big{font-size:clamp(55px,6vw,9.5vh)}
 #site-footer .title:has(+ .footer-readable){margin-bottom:1.8vh}
+@media(prefers-reduced-motion:reduce){
+ #site-footer .title:has(+ .footer-readable){display:none}
+ #site-footer .footer-readable{position:static;width:auto;height:auto;max-width:36em;margin:0 0 1.8vh;overflow:visible;clip-path:none;white-space:normal;font-size:clamp(16px,1.25vw,20px);line-height:1.65;letter-spacing:-.02em;word-break:keep-all}
+}
 #site-footer:before{mask-size:auto 47%;mask-position:55% 33%}
 @media(max-width:767px){
  #site-footer .tr__container{padding-top:12vh}
@@ -158,9 +166,21 @@
   #skills .skills-label{margin-bottom:1.8vh}
   #skills .tools-groups{gap:6vw;font-size:clamp(12px,3.5vw,16px);line-height:1.38}
   #skills .tools-groups strong,#skills .tools-groups>div:before{margin-bottom:6px}
-  #skills .side-tools{clip-path:inset(max(42vh,265px) 0 0)}
-  #skills .svc-card{top:15vh}
-  #skills .svc-card .card-inner{padding:16px 20px}
+  #skills .side-tools{clip-path:none}
+  #skills .svc-card{top:0}
+  #skills .svc-card .card-inner{height:auto;gap:10px;padding:16px 20px}
+  #skills .svc-card p{line-height:1.55}
+  #skills .svc-card .p-skill-evidence{margin:0;min-height:32px}
+  #skills.p-skills-static{grid-template-columns:1fr;background:var(--night)}
+}
+@media(max-width:959px) and (max-height:740px){
+  #skills .tools-index{padding-top:68px}
+  #skills .skills-label{margin-bottom:10px}
+  #skills .tools-index .skills-statement{font-size:min(10vw,5.6vh);margin-bottom:14px}
+  #skills .svc-card .card-inner{padding:10px 16px;gap:5px}
+  #skills .svc-card .card-svg-icon{width:25px;height:25px}
+  #skills .svc-card p{font-size:13px}
+  #skills .tools-groups{font-size:12px}
 }
 #nav #sound-toggle{background:transparent;width:40px;height:40px}
 #sound-toggle svg{display:none}

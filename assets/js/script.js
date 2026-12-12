@@ -43892,6 +43892,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                                       children: [
                                         (0, t.jsx)(n.WordShiftButton, { href: "#selected-works",
                                           text: "대표작 보기",
+                                          ariaLabel: "대표작 보기",
                                           customClass: "min-w-63",
                                           styleVars: {
                                             buttonWrapperColor: "#282922",
@@ -58231,47 +58232,39 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
           (c.forEach((r) => {
             ((r.style.width = e + "px"), (r.style.height = t + "px"));
           }),
-            y.default.set(c, { opacity: 0, x: 0, y: 0 }));
+            y.default.set(c, { opacity: 0, visibility:"visible", x: 0, y: 0 }));
           let d = y.default.timeline({ paused: !0 });
           if (a) {
-            let a = [
-              "card-L0",
-              "card-R0",
-              "card-L1",
-              "card-R1",
-              "card-L2",
-              "card-R2",
-            ];
-            ((r.svgFired = new Set()),
-              (r.pairCenterTimes = a.map((e, t) => ({
-                lk: e,
-                rk: "",
-                centerTime: 0.12 * t + 0.09,
-              }))),
-              a.forEach((r, a) => {
-                let i = o[r];
-                if (!i) return;
-                let s = [];
-                for (let r = 0; r <= 12; r++) {
-                  let a = r / 12,
-                    i = (l - e) / 2,
-                    o = n + a * (-t - n),
-                    c =
-                      a < 0.15
-                        ? a / 0.15
-                        : a > 0.85
-                          ? 1 - (a - 0.85) / 0.15
-                          : 1;
-                  s.push({ x: i, y: o, opacity: c });
-                }
-                d.to(
-                  i,
-                  { keyframes: s, duration: 0.3, ease: "none" },
-                  0.12 * a,
-                );
-                let c = Array.from(i.querySelectorAll(".svg-path"));
-                c.length && y.default.set(c, { drawSVG: "0%" });
-              }));
+            // Pair the tool with its result. Both use the same phase as the light.
+            const groups = M.current.querySelector(".tools-groups");
+            const top = groups.getBoundingClientRect().bottom - M.current.getBoundingClientRect().top;
+            const gap = Math.max(10, Math.min(20, n * .018));
+            const pitch = 1 / 3;
+            r.svgFired = new Set();
+            r.pairCenterTimes = [];
+            d.to({}, {duration:1}, 0);
+            for (let k=0; k<3; k++) {
+              const lk = "card-L"+k, rk = "card-R"+k;
+              const pair = [o[lk],o[rk]];
+              if (pair.some(node=>!node)) continue;
+              pair.forEach(node=>{
+                node.style.width = Math.min(l - 32, 540) + "px";
+                node.style.height = "auto";
+              });
+              const height = pair[0].offsetHeight + gap + pair[1].offsetHeight;
+              const start = top + Math.max(14, (n - top - height) * .44);
+              r.pairCenterTimes.push({lk,rk,centerTime:k*pitch});
+              pair.forEach((node,j)=>{
+                const x = (l - node.offsetWidth)/2;
+                const rowTop = start + (j ? pair[0].offsetHeight + gap : 0);
+                const shift = (j ? 1 : -1) * Math.min(32,l*.06);
+                y.default.set(node,{x:k ? x+shift : x,y:rowTop,autoAlpha:k ? 0 : 1});
+                if (k) d.to(node,{x,autoAlpha:1,duration:.06,ease:"power2.out"}, k*pitch);
+                if (k<2) d.to(node,{x:x-shift,autoAlpha:0,duration:.06,ease:"power2.in"},(k+1)*pitch-.06);
+                const paths=node.querySelectorAll(".svg-path");
+                if(paths.length)y.default.set(paths,{drawSVG:"0%"});
+              });
+            }
           } else {
             let a = [
               ["card-L0", "card-R0"],
@@ -58464,7 +58457,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
             if(t.lastSun===e.current)return;
             t.lastSun=e.current;
             I(.56+.44*e.current);
-            const col=e.current < (innerWidth<960?.31:.38)?0:e.current < (innerWidth<960?.58:.62)?1:2;
+            const col=innerWidth<960 ? Math.min(2, Math.floor(e.current*3)) : (e.current<.38?0:e.current<.62?1:2);
             M.current?.querySelectorAll(".tools-groups>div").forEach((el,j)=>el.classList.toggle("lit",col===j));
           };
           window.addEventListener('resize',resize);
@@ -58659,19 +58652,28 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
           function PortfolioSkills() {
             const root = E.useRef(null), progress = E.useRef(0);
             const ready = x.useTransitionReady();
-            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || !window.PortfolioWebGLAvailable;
+            const query = "(prefers-reduced-motion: reduce), (max-height: 599px), (max-width: 359px) and (max-height: 675px)";
+            const [simple,setSimple] = E.useState(()=>matchMedia(query).matches);
+            E.useEffect(()=>{
+              const media=matchMedia(query);
+              const update=()=>setSimple(media.matches);
+              media.addEventListener("change",update);
+              return ()=>media.removeEventListener("change",update);
+            },[]);
+            const reduced = simple || !window.PortfolioWebGLAvailable;
             w.useGSAP(() => {
               if (!ready || !root.current || reduced) return;
-              const start = innerWidth<960?.17:.255;
-              progress.current = start;
+              const mapProgress = value => innerWidth < 960 ? value : .255 + value * .47;
+              progress.current = mapProgress(0);
               const trigger = q.ScrollTrigger.create({
                 id: "portfolio-skills", trigger: root.current, start: "top top",
                 end: () => `+=${innerHeight * (innerWidth < 768 ? 3 : 4)}`,
                 pin: true, pinSpacing: true, invalidateOnRefresh: true,
-                onUpdate: self => { progress.current = start + self.progress * ((innerWidth<960?.84:.725)-start); }
+                onUpdate: self => { progress.current = mapProgress(self.progress); },
+                onRefresh: self => { progress.current = mapProgress(self.progress); }
               });
               return () => trigger.kill();
-            }, {scope:root,dependencies:[ready]});
+            }, {scope:root,dependencies:[ready,reduced],revertOnUpdate:true});
             if(reduced) return t.jsxs("section",{id:"skills",className:"p-skills-static tr__container",children:[t.jsxs("h2",{className:"skills-statement",children:[
   t.jsx("span",{className:"skills-label",children:"Skills & Tools"}),
   t.jsx("span",{children:"Designer "}),t.jsx("span",{children:"Who Codes"})
