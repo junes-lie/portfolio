@@ -19,3 +19,4 @@
 !/.githooks/pre-commit
 !/.githooks/pre-push
 /dist/
+!/.githooks/reference-transaction

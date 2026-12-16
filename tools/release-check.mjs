@@ -11,7 +11,7 @@ const git = (...a) => execFileSync('git', a, {cwd:root, maxBuffer:64*1024*1024})
 const branch='refs/heads/renewal/light-shadow'
 const domain='https://jisun-portfolio-renewal.vercel.app'
 const lock='release-lock.json'
-const config=['.gitignore','.nojekyll','.gitattributes','.githooks/pre-commit','.githooks/pre-push','vercel.json','tools/release-check.mjs',lock]
+const config=['.gitignore','.nojekyll','.gitattributes','.githooks/pre-commit','.githooks/pre-push','.githooks/reference-transaction','vercel.json','tools/release-check.mjs',lock]
 const parse = data => JSON.parse(data.toString())
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const publicPath = f => f==='index.html'||(/^assets\/(?!local\/)[a-zA-Z0-9_./-]+$/.test(f)&&!f.split('/').some(s=>!s||s.startsWith('.')))
@@ -59,8 +59,57 @@ async function live(expected){
   await Promise.all(Array.from({length:6},verify))
   console.log('Live files verified:',Object.keys(expected).length)
 }
+const tracking='refs/remotes/origin/renewal/light-shadow'
+const marker='release-id.txt'
+const stamp=oid=>hash('portfolio-release:'+oid)
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function deployed(oid){
+  const response=await fetch(domain+'/'+marker+'?release='+stamp(oid),{
+    redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)
+  })
+  return response.ok && (await response.text()).trim()===stamp(oid)
+}
+async function waitForRelease(probe,attempts=60,sleep=()=>delay(5000)){
+  let reason='previous deployment or missing marker'
+  for(let i=0;i<attempts;i++){
+    try{if(await probe())return}catch(error){reason=error.message}
+    if(i+1<attempts)await sleep()
+  }
+  throw Error('Production deployment not confirmed: '+reason)
+}
+function compareGit(oid,files){
+  check(git('rev-parse','HEAD').toString().trim()===oid,'Local HEAD changed')
+  check(git('remote','get-url','origin').toString().trim()==='https://github.com/junes-lie/portfolio.git','Unexpected origin')
+  const remote=execFileSync('git',['ls-remote','--exit-code','origin',branch],{
+    cwd:root,timeout:30000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}
+  }).toString().split(/\s/)[0]
+  check(remote===oid,'GitHub commit mismatch: '+remote)
+  checkFiles(files)
+  candidate(oid,files)
+}
+async function finalCheck(oid,files,wait){
+  check(/^[0-9a-f]{40}$/.test(oid),'Invalid commit')
+  const log=git('rev-parse','--git-path','production-verification.json').toString().trim()
+  const record=(status,error)=>fs.writeFileSync(path.resolve(root,log),
+    JSON.stringify({oid,status,error,time:new Date().toISOString(),files:Object.keys(files).length},null,2))
+  record('pending')
+  try{
+    console.error('Verifying production deployment',oid)
+    await waitForRelease(()=>deployed(oid),wait?60:1)
+    compareGit(oid,files)
+    await live(files)
+    compareGit(oid,files)
+    check(await deployed(oid),'Production changed during verification')
+    record('verified')
+    console.error('VERIFIED local / GitHub / Vercel',oid)
+  }catch(error){
+    record('failed',error.message)
+    throw error
+  }
+}
 async function run(){
   const mode=process.argv[2], files=readLock(read(lock))
+  if(mode==='after'||mode==='verify')return finalCheck(process.argv[3]||git('rev-parse','HEAD').toString().trim(),files,mode==='after')
   if(mode==='live')return live(files)
   if(mode==='push'){
     for(const line of fs.readFileSync(0,'utf8').trim().split('\n').filter(Boolean)){
@@ -83,7 +132,10 @@ async function run(){
   else if(mode==='build'){
     // Publish only the verified files. Never copy the working directory.
     const dist=path.join(root,'dist')
+    const oid=process.env.VERCEL_GIT_COMMIT_SHA||git('rev-parse','HEAD').toString().trim()
+    check(/^[0-9a-f]{40}$/.test(oid),'Missing deployment commit')
     fs.mkdirSync(dist)
+    fs.writeFileSync(path.join(dist,marker),stamp(oid)+'\n',{flag:'wx'})
     for(const f of Object.keys(files)){
       const dst=path.join(dist,f)
       fs.mkdirSync(path.dirname(dst),{recursive:true})
@@ -93,4 +145,5 @@ async function run(){
   }else check(mode==='check','Expected check, build, git, live, push or commit')
   console.log('Release verified:',Object.keys(files).length)
 }
-run().catch(e=>{console.error(e.message,e.cause?.message||'');process.exitCode=1})
+export {stamp,waitForRelease}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))run().catch(e=>{console.error(e.message,e.cause?.message||'');process.exitCode=1})
