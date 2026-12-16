@@ -188,3 +188,43 @@
 #sound-toggle[aria-pressed=true]:before{height:16px;box-shadow:-8px 0 0 -0.5px,-4px 0,4px 0,8px 0 0 -0.5px;animation:listen .72s infinite alternate ease-in-out}
 @keyframes listen{to{transform:scaleY(.6)}}
 @media(prefers-reduced-motion:reduce){#sound-toggle:before{animation:none!important}}
+
+/* Keep moving text below the transparent header. */
+@media(min-width:960px){
+  #skills.p-skills .side-tools{
+    mask-image:linear-gradient(to bottom,transparent 84px,#000 104px,#000 calc(100% - 28px),transparent);
+  }
+}
+
+/* Keep the implementation statement and heading together above the original three cards. */
+#keyfacts-section .title-block:has(.p-about-intro){gap:clamp(12px,2vh,24px);margin-bottom:clamp(24px,4vh,52px)}
+#keyfacts-section .p-about-intro{margin:0;line-height:1.55;word-break:keep-all;text-wrap:balance;max-width:36em}
+@media(max-width:767px) and (prefers-reduced-motion:no-preference){
+ html:not(.p-effects-unavailable) #keyfacts-section .key-card-list{padding-inline:calc(50% - 41vw)}
+}
+
+@media (max-height:600px) and (orientation:landscape){
+  #history .pin-spacer .p-history-card{width:84px;height:96px;left:-42px;top:-48px;padding:7px 5px}
+  #history .pin-spacer .p-history-card strong{font-size:13px}
+  #history .pin-spacer .p-history-card span,#history .pin-spacer .p-history-card small{font-size:9px}
+  #history .pin-spacer .p-history-stories{top:max(57%,202px);bottom:auto;width:100%}
+  #history .pin-spacer .p-history-topic{top:0;bottom:auto;padding:0 4vw;background:none}
+  #history .pin-spacer .p-history-stories::before{content:"";position:absolute;inset:-12px 0 auto;height:55vh;background:linear-gradient(transparent,#eee7d7 22px)}
+  #history .pin-spacer .p-history-topic h3{font-size:23px;margin:5px 0}
+  #history .pin-spacer .p-history-topic p{font-size:14px;line-height:1.5}
+  #career-goal .p-faq details>p{font-size:15px;line-height:1.6;padding-bottom:16px}
+}
+
+#selected-works.no-passage .p-case-editorial video{
+  max-height:calc(100svh - 132px);
+  width:auto;
+  max-width:100%;
+  margin-inline:auto;
+  object-fit:contain;
+  scroll-margin-top:12px;
+}
+
+@media (max-height:540px) and (orientation:landscape){
+  #selected-works .depth-body figure video{max-height:52svh}
+  #selected-works .depth-body:has(video){transform:translateY(5svh)}
+}

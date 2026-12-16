@@ -2,7 +2,7 @@
 @font-face{font-family:Display;src:url('../fonts/NeueHaasDisplay_Roman-s.p.0ykdwddnvy5f_.woff2')}
 #hero-section{overflow:clip!important}
 #sticky-wrap .main-banner{display:none!important}
-.combined-intro{height:420vh;background:#ccc8bc;color:#1f2822}
+.combined-intro{height:100vh;background:#ccc8bc;color:#1f2822}
 .intro-sticky,.portal-pin{height:100vh;position:sticky;top:0;overflow:hidden}
 .intro-light,.intro-copy{position:absolute;inset:0}
 .intro-light.flat,.failed .intro-light{background:url('../images/arch.svg') center/30% auto no-repeat}
@@ -29,7 +29,7 @@
 @media(prefers-reduced-motion:reduce){
   #vision-section #s3-text{padding:9vh 6vw}
 }
-.combined-intro{height:340vh;background:#d2d2d2}
+.combined-intro{background:#d2d2d2}
 #keyfacts-section{background:linear-gradient(#d2d2d2,#fff)}
 #selected-works .portal-pin{isolation:isolate;margin-bottom:0}
 #selected-works:not(.no-passage) .passage.entry{margin-top:-100vh}

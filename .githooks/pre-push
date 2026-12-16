@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node --use-system-ca tools/release-check.mjs push

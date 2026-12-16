@@ -8,3 +8,14 @@
 **/.DS_Store
 **/Thumbs.db
 **/.env*
+!/.gitattributes
+!/vercel.json
+!/release-lock.json
+!/.githooks/
+!/tools/
+/tools/*
+!/tools/release-check.mjs
+/.githooks/*
+!/.githooks/pre-commit
+!/.githooks/pre-push
+/dist/

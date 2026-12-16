@@ -26085,6 +26085,11 @@ ${t}`
             })),
             (0, n.useGSAP)(() => {
               if (!L.current || (T && !j)) return;
+              // Skip text splitting only in the legacy blocks hidden by combined.css.
+              const legacy = L.current.closest(
+                "#sticky-wrap .main-banner, #sticky-wrap .home-about, #vision-section #s3-text > .tr__container, #skills #trionn-services .tr__container",
+              );
+              if (legacy && getComputedStyle(legacy).display === "none") return;
               let e = new s.default(L.current, {
                 type: "chars,words,lines",
                 smartWrap: !0,
@@ -26241,6 +26246,11 @@ ${t}`
           return (
             (0, r.useGSAP)(() => {
               if (!p.current || !h) return;
+              // Skip text splitting only in the legacy blocks hidden by combined.css.
+              const legacy = p.current.closest(
+                "#sticky-wrap .main-banner, #sticky-wrap .home-about, #vision-section #s3-text > .tr__container, #skills #trionn-services .tr__container",
+              );
+              if (legacy && getComputedStyle(legacy).display === "none") return;
               let e = new s.default(p.current, {
                   type: "chars",
                   aria: ariaLabel ? "auto" : "none",
@@ -26537,6 +26547,7 @@ ${t}`
           target: d,
           onClick: f,
           ariaLabel: p,
+          dialogId,
         }) {
           let h = (0, r.useRef)(null),
             m = (0, r.useRef)(null),
@@ -26833,6 +26844,8 @@ ${t}`
                     type: "submit" === c ? "submit" : "button",
                     onClick: f,
                     "aria-label": p,
+                    "aria-haspopup": dialogId ? "dialog" : undefined,
+                    "aria-controls": dialogId,
                     className: n(
                       "btn button-text relative flex w-full min-h-10 cursor-pointer items-center overflow-hidden no-underline uppercase",
                       "px-[calc(var(--pad-x)*1.2)]",
@@ -30596,7 +30609,9 @@ ${t}`
         let [e, r] = (0, t.useState)(!1);
         return (
           (0, t.useEffect)(() => {
-            "true" === document.documentElement.dataset.trionnReady && r(!0);
+            // Build the homepage scroll scenes after hydration while the loader still covers them.
+            (location.pathname === "/" || location.pathname.endsWith("/index.html") ||
+              document.documentElement.dataset.trionnReady === "true") && r(!0);
             let e = () => {
                 ((document.documentElement.dataset.trionnReady = "true"),
                   r(!0));
@@ -30916,7 +30931,38 @@ ${t}`
               }
             );
           }, [e]));
-        let ea = (0, r.useCallback)(
+        const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const skipMotion = done => done();
+          // The same animation runs at normal speed until the first usable frame.
+          const readyFrame = (0, r.useRef)(null);
+          function loaderElapsed(start, now) {
+            if (readyFrame.current === null &&
+                document.querySelector(".intro-light")?.dataset.ready === "true") {
+              readyFrame.current = now;
+            }
+            const elapsed = Math.max(0, now - start);
+            if (readyFrame.current === null) return elapsed;
+            return elapsed + Math.max(0, now - Math.max(start, readyFrame.current));
+          }
+          function setCounter(value) {
+            // Carry into the next column only as the preceding digit rolls past nine.
+            const v = Math.floor(Math.min(100, Math.max(0, value)) * 100) / 100;
+            const units = v % 10;
+            const tens = Math.floor(v / 10) % 10 + Math.max(0, units - 9);
+            const hundreds = Math.max(0, v - 99);
+            [$.current, k.current, N.current].forEach((strip, index) => {
+              strip.style.transform = "translateY(" + -[hundreds, tens, units][index] + "rem)";
+            });
+          }
+          function startCounter() {
+            [$.current, k.current, N.current].forEach((strip, index) => {
+              const digits = index ? [0,1,2,3,4,5,6,7,8,9,0] : [0,1];
+              strip.innerHTML = digits.map(d => '<div class="pl-slot-digit">' + d + '</div>').join("");
+            });
+            setCounter(0);
+            T.current.style.opacity = "1";
+          }
+          let ea = (0, r.useCallback)(
             (e, t, r, n, l, s, i) =>
               new Promise((a) => {
                 setTimeout(() => {
@@ -30929,7 +30975,7 @@ ${t}`
                     (c = 0),
                     s.requestVisibleFrame(function a(d) {
                       (void 0 !== u && (c += d - u), (u = d));
-                      let f = Math.min(c / 500, 1);
+                      let f = Math.min(c / (readyFrame.current === null ? 500 : 250), 1);
                       (((s) => {
                         let a = s * s * s;
                         ((e.style.opacity = String(1 - a)),
@@ -30937,7 +30983,7 @@ ${t}`
                       })(f, d),
                         f < 1 ? s.requestVisibleFrame(a) : o && o());
                     }));
-                }, s);
+                }, readyFrame.current === null ? s : s / 2);
               }),
             [],
           ),
@@ -30962,15 +31008,6 @@ ${t}`
                 e.current && (e.current.innerHTML = "");
               }),
               x.forEach((e) => e.classList.remove("visible")),
-              (s.innerHTML = [0, 1]
-                .map((e) => `<div class="pl-slot-digit">${e}</div>`)
-                .join("")),
-              (i.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-                .map((e) => `<div class="pl-slot-digit">${e}</div>`)
-                .join("")),
-              (a.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
-                .map((e) => `<div class="pl-slot-digit">${e}</div>`)
-                .join("")),
               h.forEach((e) => {
                 ((e.style.opacity = "1"),
                   (e.style.transformOrigin = l),
@@ -30996,11 +31033,11 @@ ${t}`
             x[0].classList.add("visible");
             let eu = performance.now();
             !(function t(r) {
-              let n = Math.min((r - eu) / 2e3, 1);
-              ((s.style.transform = `translateY(${-n}rem)`),
-                (i.style.transform = `translateY(${-(10 * n * 1) % 10}rem)`),
-                (a.style.transform = `translateY(${-(30 * n * 1) % 10}rem)`),
-                (u.style.strokeDashoffset = String(1 - n)));
+              let n = Math.min(loaderElapsed(eu, r) / 1100, 1);
+              // Cap the animated counter until the hero or its static fallback is ready.
+              if (n > .97 && document.querySelector(".intro-light")?.dataset.ready === "pending") n = .97;
+              setCounter(60 + n * 40);
+              u.style.strokeDashoffset = String(1 - n);
               let c = z ? (r - z) / 1e3 : 0;
               if (
                 ((z = r),
@@ -31044,12 +31081,12 @@ ${t}`
                   [O.current, _.current, D.current].forEach((e) => {
                     e && (e.style.display = "none");
                   }));
-                let t = performance.now();
-                !(function r(n) {
-                  let l = Math.min((n - t) / 200, 1);
+                let t;
+                ei.current.requestVisibleFrame(function r(n) {
+                  let l = Math.min((n - (t ??= n)) / 120, 1);
                   ((o.style.opacity = String(1 - l)),
                     l < 1 ? ei.current.raf(r) : e());
-                })(performance.now());
+                });
               }
             })(performance.now());
           }, []),
@@ -31079,7 +31116,7 @@ ${t}`
               }));
             let f = performance.now();
             !(function r(s) {
-              let p = Math.min((s - f) / 900, 1),
+              let p = Math.min(loaderElapsed(f, s) / 700, 1),
                 y = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
                 h = o - o * y,
                 m = u - u * y,
@@ -31172,7 +31209,8 @@ ${t}`
             let y = !1,
               h = performance.now();
             ei.current.requestVisibleFrame(function t(n) {
-              let d = n - h;
+              let d = loaderElapsed(h, n);
+              setCounter(Math.min(60, d / 25));
               if (d <= 900) {
                 let e = Math.min(d / 900, 1),
                   r = 1 - Math.pow(1 - e, 5);
@@ -31194,7 +31232,7 @@ ${t}`
                   y = !0;
                   let e = performance.now();
                   !(function t(r) {
-                    let n = r - e,
+                    let n = loaderElapsed(e, r),
                       i = (e, t, r, l) => {
                         let i = Math.max(0, Math.min(1, (n - t) / 700));
                         if (i <= 0) return;
@@ -31267,15 +31305,27 @@ ${t}`
               s.forEach((e) => {
                 e.style.opacity = "0";
               }),
-              ec(() => {
-                setTimeout(() => {
-                  eo(() => {
+              startCounter(),
+              (quiet ? done => {
+                const deadline = performance.now() + 6500;
+                function waitForHero() {
+                  const host = document.querySelector(".intro-light");
+                  if (host?.dataset.ready !== "true" && performance.now() < deadline) {
+                    ei.current.requestVisibleFrame(waitForHero);
+                    return;
+                  }
+                  setCounter(100);
+                  ei.current.requestVisibleFrame(() => ei.current.requestVisibleFrame(done));
+                }
+                ei.current.requestVisibleFrame(waitForHero);
+              } : ec)(() => {
+                  (quiet ? skipMotion : eo)(() => {
                     let e = j.current;
                     ((e.style.opacity = "1"),
                       (e.style.background = "#D2D2D2"),
-                      ea(P.current, 0, 80, -50, "X", 0, -24),
-                      ea(F.current, 120, 0, 60, "Y", 100, -32),
-                      ea(A.current, -120, 0, -60, "Y", 200, 28),
+                      !quiet && ea(P.current, 0, 80, -50, "X", 0, -24),
+                      !quiet && ea(F.current, 120, 0, 60, "Y", 100, -32),
+                      !quiet && ea(A.current, -120, 0, -60, "Y", 200, 28),
                       [
                         T.current,
                         Q.current,
@@ -31288,8 +31338,19 @@ ${t}`
                           ((e.style.transition = "opacity 0.4s"),
                           (e.style.opacity = "0"));
                       }),
-                      eu(() => {
-                        (c(!0),
+                      (quiet ? skipMotion : eu)(function openHome() {
+                          const host = document.querySelector(".intro-light");
+                          if (host?.dataset.ready === "pending") {
+                            ei.current.requestVisibleFrame(openHome);
+                            return;
+                          }
+                          if (host) {
+                            cancelAnimationFrame(es.current);
+                            t.style.pointerEvents = "none";
+                            l.style.pointerEvents = "none";
+                          }
+                          window.dispatchEvent(new Event("portfolio:prepare"));
+                          (c(!0),
                           "/about" === window.location.pathname &&
                             setTimeout(() => {
                               ((document.documentElement.dataset.trionnEarlyStart =
@@ -31302,7 +31363,7 @@ ${t}`
                             }, 200));
                         let n = performance.now();
                         !(function s(i) {
-                          let a = Math.min((i - n) / 700, 1),
+                          let a = quiet ? 1 : Math.min((i - n) / 700, 1),
                             o = String(1 - a);
                           ((e.style.opacity = o),
                             (l.style.opacity = o),
@@ -31316,17 +31377,16 @@ ${t}`
                                 [V, U, K, X].forEach((e) => {
                                   e.current && (e.current.style.cssText = "");
                                 }),
+                                u(),
                                 t.classList.remove("active"),
+                                  t.style.removeProperty("pointer-events"),
+                                  l.style.removeProperty("pointer-events"),
                                 setTimeout(() => {
                                   r.style.display = "";
-                                }, 50),
-                                setTimeout(() => {
-                                  u();
                                 }, 50)));
                         })(performance.now());
                       }));
                   });
-                }, 150);
               }));
           }, [e, u, c, ec, eo, ea, eu]),
           (0, t.jsxs)(t.Fragment, {
@@ -44055,31 +44115,31 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
           let i = (0, s.useRef)(null),
             c = (0, s.useRef)(!1),
             d = (0, o.usePathname)(),
-            { isLoaderComplete: u, phase: h } = (0, l.useTransition)(),
+            { isLoaderComplete: u, phase: h, isContentVisible: visible } = (0, l.useTransition)(),
             [p, f] = (0, s.useState)(0);
+          // Keep the same unlocked state across the fade so the first gesture survives.
+          const canScroll = (u && "idle" === h) ||
+            (visible && "loader" === h && (d === "/" || d === "/index.html"));
           ((0, s.useEffect)(() => {
             let e = "ontouchstart" in window || navigator.maxTouchPoints > 0,
               t = window.innerWidth,
               r = window.innerHeight,
-              n = null,
+              resizeTimer = null,
               a = () => {
-                (null !== n && clearTimeout(n),
-                  (n = setTimeout(() => {
-                    let n = window.innerWidth !== t,
-                      a = !e && window.innerHeight !== r;
-                    (n || a) &&
-                      ((t = window.innerWidth),
-                      (r = window.innerHeight),
-                      i.current?.lenis &&
-                        i.current.lenis.scrollTo(0, { immediate: !0 }),
-                      window.scrollTo(0, 0),
-                      f((e) => e + 1));
+                (null !== resizeTimer && clearTimeout(resizeTimer),
+                  (resizeTimer = setTimeout(() => {
+                    if (window.innerWidth === t && (e || window.innerHeight === r)) return;
+                    t = window.innerWidth;
+                    r = window.innerHeight;
+                    // Recalculate pin lengths without replacing the active document.
+                    i.current?.lenis?.resize();
+                    n.ScrollTrigger.refresh();
                   }, 200)));
               };
             return (
               window.addEventListener("resize", a),
               () => {
-                (null !== n && clearTimeout(n),
+                (null !== resizeTimer && clearTimeout(resizeTimer),
                   window.removeEventListener("resize", a));
               }
             );
@@ -44106,8 +44166,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                   e.preventDefault();
               };
               return (
-                u && "idle" === h
-                  ? ((document.documentElement.style.overflow = ""),
+                canScroll ? ((document.documentElement.style.overflow = ""),
                     (document.body.style.overflow = ""),
                     i.current?.lenis &&
                       (i.current.lenis.start(),
@@ -44125,11 +44184,11 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                     window.removeEventListener("keydown", e));
                 }
               );
-            }, [u, h]),
+            }, [canScroll]),
             (0, s.useEffect)(() => {
               let e = i.current?.lenis;
-              e && (u && "idle" === h ? e.start() : e.stop());
-            }, [u, h]),
+              e && (canScroll ? e.start() : e.stop());
+            }, [canScroll]),
             (0, s.useEffect)(() => {
               let e = (e) => {
                 let { target: t, offset: r } = e.detail ?? {};
@@ -44156,10 +44215,13 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                   ? a.scrollTo(targetElement, { offset: r ?? 0, duration: 1.4 })
                   : targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
               };
-              return (
-                window.addEventListener("trionn-scroll-to", e),
-                () => window.removeEventListener("trionn-scroll-to", e)
-              );
+              const stopMomentum = () => i.current?.lenis?.reset();
+              window.addEventListener("portfolio:retreat", stopMomentum);
+              window.addEventListener("trionn-scroll-to", e);
+              return () => {
+                window.removeEventListener("portfolio:retreat", stopMomentum);
+                window.removeEventListener("trionn-scroll-to", e);
+              };
             }, []),
             (0, s.useLayoutEffect)(() => {
               (i.current?.lenis &&
@@ -44167,11 +44229,12 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                 window.scrollTo(0, 0));
             }, [d]),
             (0, s.useEffect)(() => {
-              let e = () => {
+              const prepare = () => n.ScrollTrigger.refresh();
+              let e = event => {
                   i.current?.lenis &&
                     (i.current.lenis.start(),
                     (document.documentElement.style.overflow = ""),
-                    n.ScrollTrigger.refresh());
+                    event?.type !== "trionn-loader:complete" && n.ScrollTrigger.refresh());
                 },
                 t = () => {
                   i.current?.lenis &&
@@ -44179,6 +44242,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                     (document.documentElement.style.overflow = "hidden"));
                 };
               return (
+                window.addEventListener("portfolio:prepare", prepare),
                 window.addEventListener("trionn-loader:complete", e),
                 window.addEventListener("trionn-transition:complete", e),
                 window.addEventListener("trionn-transition:start", t),
@@ -44190,7 +44254,8 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                     document.documentElement.dataset.trionnLoaderComplete &&
                   e(),
                 () => {
-                  (window.removeEventListener("trionn-loader:complete", e),
+                  (window.removeEventListener("portfolio:prepare", prepare),
+                  window.removeEventListener("trionn-loader:complete", e),
                     window.removeEventListener("trionn-transition:complete", e),
                     window.removeEventListener("trionn-transition:start", t),
                     window.removeEventListener(
@@ -44226,9 +44291,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                         "INPUT" === t ||
                         "TEXTAREA" === t ||
                         e.isContentEditable ||
-                        e.matches(
-                          "#nav button, #s1-cta button, #keyfacts-section .team-video, #testimonials button, #testimonials-video-dialog button, #site-footer button, .contact-popup-panel button",
-                        )
+                        e.closest("button, summary, select, video, audio, dialog, [role=button], [role=slider], [role=checkbox], #keyfacts-section .team-video")
                       );
                     })() ||
                     (e.preventDefault(), (c.current = !0));
@@ -44283,7 +44346,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                   touchMultiplier: 1.2,
                   syncTouch: !0,
                   lerp: 0.105,
-                  stopped: !u,
+                  stopped: !canScroll,
                 }
               : {
                   easing: (e) => 1 - Math.pow(1 - e, 3),
@@ -44298,7 +44361,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                   touchMultiplier: 1.1,
                   syncTouch: !0,
                   infinite: !1,
-                  stopped: !u,
+                  stopped: !canScroll,
                 };
           return (0, t.jsx)(
             a.ReactLenis,
@@ -51944,48 +52007,11 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                           markers: !1,
                         },
                       });
-                      (e.to(
-                        s[0],
-                        {
-                          autoAlpha: 1,
-                          ease: "power2.out",
-                          force3D: !0,
-                          duration: 0.15,
-                        },
-                        0,
-                      ),
-                        e.fromTo(
-                          a,
-                          { x: 0 },
-                          {
-                            x: () =>
-                              (() => {
-                                let e = s[s.length - 1];
-                                if (!e) return 0;
-                                let t = a.getBoundingClientRect(),
-                                  l = e.getBoundingClientRect(),
-                                  r = l.left - t.left + l.width / 2,
-                                  n = 0.04 * window.innerWidth;
-                                return -(r - window.innerWidth / 2 + n);
-                              })(),
-                            ease: "none",
-                          },
-                          0,
-                        ),
-                        s.forEach((t, l) => {
-                          let a = s.length > 1 ? l / (s.length - 1) : 0;
-                          l > 0 &&
-                            e.to(
-                              t,
-                              {
-                                autoAlpha: 1,
-                                ease: "power2.out",
-                                force3D: !0,
-                                duration: 0.15,
-                              },
-                              Math.max(0, a - 0.075),
-                            );
-                        }));
+                      // Hold each strength in the centre, including on reverse scroll.
+                      const offset = card => -(card.offsetLeft - s[0].offsetLeft);
+                      e.to(a, { x: () => offset(s[1]), duration: 0.26, ease: "power2.inOut" }, 0.11)
+                        .to(a, { x: () => offset(s[2]), duration: 0.26, ease: "power2.inOut" }, 0.63)
+                        .to(a, { x: () => offset(s[2]), duration: 0.11, ease: "none" }, 0.89);
                     }));
                 },
                 { scope: e, dependencies: [t] },
@@ -57903,52 +57929,54 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
           svgIndex: 0,
           title: "Figma",
           description:
-            "더숲의 메뉴를 방문 목적에 따라 나누고, 공간을 고른 뒤 예약까지 이어지는 흐름을 설계했습니다.",
+            "오설록 체험 예약 시안에서 두 프로그램을 1200px 화면에는 나란히, 360px 화면에는 위아래로 배치했습니다.",
         },
         {
           id: "card-L1",
           svgIndex: 1,
-          title: "React · SCSS",
+          title: "React",
           description:
-            "이음에서 보이스 프로필 등록 여부에 따라 홈에 보여줄 곡과 참여 안내가 달라지도록 구현했습니다.",
+            "이음에서 목소리 등록 전에는 곡을 탐색하고 등록 후에는 음역에 맞는 곡을 추천받도록 기획해 React로 구현했습니다.",
           href: window.PortfolioData.ieumSource,
-          linkLabel: "이음 구현 보기 ↗",
+          linkLabel: "이음 홈 보기 ↗",
         },
         {
           id: "card-L2",
           svgIndex: 3,
-          title: "GSAP · ScrollTrigger",
+          title: "Git · GitHub",
           description:
-            "스크롤 위치에 맞춰 요소가 나타나고 이동하는 순서를 정하고, 위로 스크롤할 때의 흐름도 확인합니다.",
+            "작업별로 브랜치를 나누고, 무엇을 왜 바꿨는지 커밋에 남겨 함께 검토할 코드를 공유합니다.",
         },
       ],
       O = [
         {
           id: "card-R0",
           svgIndex: 2,
-          title: "예약 동선 설계",
+          title: "HTML · CSS",
           description:
-            "세미나룸의 가격과 이용 시간, 인원 제한을 확인한 자리에서 바로 예약할 수 있게 했습니다.",
+            "더숲의 428px 모바일 화면에 세미나룸 이용 시간과 요금, 인원 제한을 모으고 그 아래에 예약 버튼을 뒀습니다.",
+          href: "https://junes-lie.github.io/deosup/info-seminar.html",
+          linkLabel: "세미나룸 보기 ↗",
         },
         {
           id: "card-R1",
           svgIndex: 4,
-          title: "반응형 화면 구현",
+          title: "ChatGPT",
           description:
-            "기존 포트폴리오에서는 SCSS로 화면 배치를 바꾸고, AI와 작성한 clamp()로 글자와 여백을 조절했습니다.",
+            "이음의 화면 구성을 검토하고 이미지를 만들 때 AI를 활용했습니다. 코드가 예상과 다르게 동작하면 테스트하며 원인을 좁혔습니다.",
         },
         {
           id: "card-R2",
           svgIndex: 5,
-          title: "작품 전환 설계",
+          title: "Excel · 문서화",
           description:
-            "로고 사이로 들어가 작품을 살펴보고, 마지막 장면에서 한 번에 같은 문으로 돌아오도록 설계했습니다.",
+            "함수와 피벗 테이블로 데이터를 요약합니다. 일정과 회의에서 결정한 내용은 팀이 다시 볼 수 있도록 정리합니다.",
         },
       ],
       W = ["Observe", "Design", "Build"];
     const serviceCaptions = [
-      "도구보다, 어떤 문제에 썼는지.",
-      "실제 작업 안에서 익힌 도구들.",
+      "기획부터 화면 구현까지.",
+      "함께 일하고 기록하는 방식.",
     ];
     function H(e, t) {
       return e + Math.random() * (t - e);
@@ -57999,7 +58027,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                 "text-light-font relative z-10 m-0 small max-w-88 md:max-w-78 2xl:max-w-80 4xl:max-w-75 mt-10",
               children: e.description,
             }),
-            e.href && (0, t.jsx)("a", {href:e.href, target:"_blank", rel:"noopener noreferrer", tabIndex:-1, className:"p-skill-evidence relative z-10", children:e.linkLabel}),
+            e.href && (0, t.jsx)("a", {href:e.href, target:"_blank", rel:"noopener noreferrer", className:"p-skill-evidence relative z-10", children:e.linkLabel}),
           ],
         }),
       });
@@ -58258,9 +58286,9 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                 const x = (l - node.offsetWidth)/2;
                 const rowTop = start + (j ? pair[0].offsetHeight + gap : 0);
                 const shift = (j ? 1 : -1) * Math.min(32,l*.06);
-                y.default.set(node,{x:k ? x+shift : x,y:rowTop,autoAlpha:k ? 0 : 1});
-                if (k) d.to(node,{x,autoAlpha:1,duration:.06,ease:"power2.out"}, k*pitch);
-                if (k<2) d.to(node,{x:x-shift,autoAlpha:0,duration:.06,ease:"power2.in"},(k+1)*pitch-.06);
+                y.default.set(node,{x:k ? x+shift : x,y:rowTop,opacity:k ? 0 : 1});
+                if (k) d.to(node,{x,opacity:1,duration:.06,ease:"power2.out"}, k*pitch);
+                if (k<2) d.to(node,{x:x-shift,opacity:0,duration:.06,ease:"power2.in"},(k+1)*pitch-.06);
                 const paths=node.querySelectorAll(".svg-path");
                 if(paths.length)y.default.set(paths,{drawSVG:"0%"});
               });
@@ -58319,17 +58347,15 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
             t.cardsTL || F();
             let r = Object.values(A.current).filter(Boolean);
             if (e < 0.56) {
-              r.forEach(card=>card.querySelectorAll('.p-skill-evidence').forEach(link=>{link.tabIndex=-1;}));
+              
               return void y.default.set(r, { opacity: 0, x: 0, y: 0 });
             }
             let l = Math.min(1, (e - 0.56) / 0.43999999999999995);
             t.cardsTL?.progress(l);
-            // Only visible evidence links participate in sequential keyboard navigation.
-            const headerBottom=document.getElementById('nav')?.getBoundingClientRect().bottom??0;
-            r.forEach(card=>card.querySelectorAll('.p-skill-evidence').forEach(link=>{
-              const bounds=link.getBoundingClientRect();
-              link.tabIndex=Number(card.style.opacity)>=.95&&bounds.top>=headerBottom&&bounds.bottom<=innerHeight&&bounds.left>=0&&bounds.right<=innerWidth?0:-1;
-            }));
+            r.forEach(card=>{
+              const inner=card.querySelector('.card-inner');
+              if(inner) inner.style.pointerEvents=Number(card.style.opacity)>=.95?'auto':'none';
+            });
             let n = t.cardsTL?.time() ?? 0;
             t.pairCenterTimes.forEach(({ lk: e, rk: r, centerTime: l }) => {
               if (!t.svgFired.has(e) && n >= l) {
@@ -58454,13 +58480,20 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
           F();
           const resize=()=>{t.lastSun=null;F();I(.56+.44*e.current)};
           const draw=()=>{
-            if(t.lastSun===e.current)return;
+            // A deep link can move the section into view without changing its pin progress.
+            if(t.lastSun===e.current && t.lastScroll===scrollY)return;
+            t.lastScroll=scrollY;
+            if(t.lastSun===e.current){
+              const bounds=M.current?.getBoundingClientRect();
+              if(!bounds||bounds.bottom<0||bounds.top>innerHeight)return;
+            }
             t.lastSun=e.current;
             I(.56+.44*e.current);
             const col=innerWidth<960 ? Math.min(2, Math.floor(e.current*3)) : (e.current<.38?0:e.current<.62?1:2);
             M.current?.querySelectorAll(".tools-groups>div").forEach((el,j)=>el.classList.toggle("lit",col===j));
           };
           window.addEventListener('resize',resize);
+          
           y.default.ticker.add(draw);
           return ()=>{window.removeEventListener('resize',resize);y.default.ticker.remove(draw);t.cardsTL?.kill()};
         }, [D, B, L, loadFrame, P, z, q, I, F, 371, 0.35, 0.53, e, s, c]),
@@ -58474,7 +58507,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
   t.jsx("span",{className:"skills-label",children:"Skills & Tools"}),
   t.jsx("span",{children:"Designer "}),t.jsx("span",{children:"Who Codes"})
  ]}),
- t.jsx("div",{className:"tools-groups",children:[["Design","Figma","Prototype"],["Frontend","React","SCSS"],["Motion","GSAP","ScrollTrigger"]].map(([title,...items])=>t.jsxs("div",{children:[t.jsx("strong",{children:title}),...items.map(item=>t.jsx("span",{children:item},item))]},title))})
+ t.jsx("div",{className:"tools-groups",children:[["Layout","Figma","HTML · CSS"],["Build","React · GSAP","ChatGPT"],["Team","Git · GitHub","Excel"]].map(([title,...items])=>t.jsxs("div",{children:[t.jsx("strong",{children:title}),...items.map(item=>t.jsx("span",{children:item},item))]},title))})
 ]})}),
             (0, t.jsx)("h2", {
               className: "services-readable",
@@ -58488,8 +58521,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                   className:"side-tools absolute inset-0 pointer-events-none overflow-hidden z-2",
                   style: { perspective: "93.75rem" },
                   children: [
-                    V.map((e) =>
-                      (0, t.jsx)(
+                    V.flatMap((card,index)=>[card,O[index]]).map((e) =>                      (0, t.jsx)(
                         "div",
                         {
                           ref: R(e.id),
@@ -58500,19 +58532,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                         e.id,
                       ),
                     ),
-                    O.map((e) =>
-                      (0, t.jsx)(
-                        "div",
-                        {
-                          ref: R(e.id),
-                          className:
-                            "svc-card absolute z-10 top-0 left-0 will-change-[transform,opacity] transform-3d lg:p-6",
-                          children: (0, t.jsx)(Z, { data: e }),
-                        },
-                        e.id,
-                      ),
-                    ),
-                  ],
+                    ],
                 }),
                 (0, t.jsxs)("div", {
                   ref: k,
@@ -58599,9 +58619,9 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                           className:
                             "flex w-full justify-center md:justify-end md:w-1/2 lg:w-1/3",
                           children: (0, t.jsx)(r.WordShiftButton, {
-                            text: "기존 포트폴리오 보기",
-                            ariaLabel: "기존 포트폴리오 보기",
-                            href: "https://junes-lie.github.io/portfolio/",
+                            text: "대표작 보기",
+                            ariaLabel: "대표작 보기",
+                            href: "#selected-works",
                             customClass: "relative z-20",
                             styleVars: { buttonWrapperColor: "#D8D8D8" },
                           }),
@@ -58663,7 +58683,13 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
             const reduced = simple || !window.PortfolioWebGLAvailable;
             w.useGSAP(() => {
               if (!ready || !root.current || reduced) return;
-              const mapProgress = value => innerWidth < 960 ? value : .255 + value * .47;
+              const mapProgress = value => {
+                if (innerWidth < 960) return value;
+                // Slow near the three readable positions on the staggered card timeline.
+                const phase = value * 2;
+                const part = phase % 1;
+                return .255 + .26 * (Math.floor(phase) + part * part * (3 - 2 * part));
+              };
               progress.current = mapProgress(0);
               const trigger = q.ScrollTrigger.create({
                 id: "portfolio-skills", trigger: root.current, start: "top top",
@@ -58672,7 +58698,41 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                 onUpdate: self => { progress.current = mapProgress(self.progress); },
                 onRefresh: self => { progress.current = mapProgress(self.progress); }
               });
-              return () => trigger.kill();
+              // Reparenting a pinned section during a refresh can drop keyboard focus.
+              const section = root.current;
+              // Native tab order follows the card pairs. Reveal a focused offscreen pair.
+              const revealEvidence = event => {
+                const link = event.target.closest('.p-skill-evidence');
+                if (!link || !link.matches(':focus-visible')) return;
+                const card = link.closest('.svc-card');
+                const rect = link.getBoundingClientRect();
+                if (Number(getComputedStyle(card).opacity) >= .95 &&
+                    rect.top >= Math.max(0, document.getElementById('nav')?.getBoundingClientRect().bottom || 0) &&
+                    rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth) return;
+                const pair = Math.floor([...section.querySelectorAll('.svc-card')].indexOf(card) / 2);
+                const position = (pair + .5) / 3;
+                window.scrollTo({top:trigger.start + (trigger.end-trigger.start)*position,behavior:'instant'});
+                q.ScrollTrigger.update();
+              };
+              section.addEventListener('focusin', revealEvidence);
+              let pinnedFocus = null;
+              const saveFocus = () => {
+                pinnedFocus = root.current?.contains(document.activeElement) ? document.activeElement : null;
+              };
+              const restoreFocus = () => {
+                if (pinnedFocus?.isConnected && document.activeElement === document.body) {
+                  pinnedFocus.focus({ preventScroll: true });
+                }
+                pinnedFocus = null;
+              };
+              q.ScrollTrigger.addEventListener("refreshInit", saveFocus);
+              q.ScrollTrigger.addEventListener("refresh", restoreFocus);
+              return () => {
+                q.ScrollTrigger.removeEventListener("refreshInit", saveFocus);
+                q.ScrollTrigger.removeEventListener("refresh", restoreFocus);
+                section.removeEventListener('focusin', revealEvidence);
+                trigger.kill();
+              };
             }, {scope:root,dependencies:[ready,reduced],revertOnUpdate:true});
             if(reduced) return t.jsxs("section",{id:"skills",className:"p-skills-static tr__container",children:[t.jsxs("h2",{className:"skills-statement",children:[
   t.jsx("span",{className:"skills-label",children:"Skills & Tools"}),
@@ -85817,17 +85877,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
             m = window.innerWidth < 768,
             p = window.innerHeight * ((m ? 1.5 : 5) + 1),
             g = (0, d.useTransitionReady)(),
-            w = [
-              "images/portfolio/osulloc.jpeg",
-              "images/portfolio/diary.jpeg",
-              "images/portfolio/exhibition.jpeg",
-              "images/portfolio/pizzahut.png",
-              "images/portfolio/osulloc.jpeg",
-              "images/portfolio/diary.jpeg",
-              "images/portfolio/exhibition.jpeg",
-              "images/portfolio/pizzahut.png",
-              "images/portfolio/osulloc.jpeg",
-            ],
+            w = window.PortfolioData.otherWorks.map(([file]) => "images/portfolio/" + file),
             v = (w.length - 1) * 6.2 + 5.8,
             b = 28 / (2 * Math.PI * 2),
             x = Math.sqrt(144 + b * b),
@@ -85911,10 +85961,10 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                   n = f.current,
                   i = () =>
                     window.innerWidth >= 768 && window.innerWidth < 1200,
-                  a = () => (window.innerWidth < 768 ? 2 : 3),
+                  a = () => (window.innerWidth < 768 || w.length <= 4 ? 2 : 3),
                   l = () => (window.innerWidth < 768 ? 28 : i() ? 24 : 22),
                   d = () => (window.innerWidth < 768 ? 58 : i() ? 54 : 52),
-                  m = 568 / 812,
+                  m = 2 / 3,
                   p = new c.WebGLRenderer({
                     canvas: t,
                     antialias: !0,
@@ -85928,7 +85978,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                   let e = Math.tan((d() * Math.PI) / 180 / 2) * l(),
                     t = e * (window.innerWidth / window.innerHeight),
                     r = a(),
-                    n = window.innerWidth < 768 ? 3 : 2,
+                    n = Math.ceil(w.length / r),
                     o = window.innerWidth >= 1440,
                     s =
                       window.innerWidth < 768
@@ -85975,7 +86025,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                 );
                 (S.position.set(0, 0, l()), S.lookAt(0, 0, 0));
                 let P = new c.TextureLoader(),
-                  T = w.length + 6,
+                  T = w.length,
                   R = 0,
                   E = !1,
                   C = () => {
@@ -85987,15 +86037,22 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                       magFilter: c.LinearFilter,
                       generateMipmaps: !1,
                     }),
-                  j = w.map(F),
-                  D = [
-                    F("images/portfolio/osulloc.jpeg"),
-                    F("images/portfolio/pizzahut.png"),
-                    F("images/portfolio/osulloc.jpeg"),
-                    F("images/portfolio/exhibition.jpeg"),
-                    F("images/portfolio/diary.jpeg"),
-                    F("images/portfolio/exhibition.jpeg"),
-                  ],
+                  // Match the static 3:2 frames without cropping or stretching the source.
+                  fit = file => {
+                    const [width,height] = window.PortfolioData.sizes[file.split('/').pop()] || [3,2];
+                    const ratio = width * m / height;
+                    return new c.Vector2(Math.max(1,1/ratio),Math.max(1,ratio));
+                  },
+                  sample = `
+                    uniform vec2 uFit;
+                    vec4 artwork(vec2 uv) {
+                      vec2 point = (uv - 0.5) * uFit + 0.5;
+                      if (any(greaterThan(abs(point - 0.5), vec2(0.5)))) return vec4(0.898,0.875,0.827,1.);
+                      return texture2D(map, point);
+                    }
+                  `,
+                  D = w.map(F),
+                  j = D.slice().reverse(),
                   k = [];
                 function _() {
                   k.forEach((mesh) => {
@@ -86012,6 +86069,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                     a = t * n,
                     o = `
           uniform sampler2D map;
+          ${sample}
           uniform vec2 uSize;
           uniform float uRadius;
           varying vec2 vUv;
@@ -86022,7 +86080,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
             float dist = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - uRadius;
             float alpha = 1.0 - smoothstep(-0.5, 0.5, dist);
             if (alpha <= 0.0) discard;
-            vec4 col = texture2D(map, vUv);
+            vec4 col = artwork(vUv);
             gl_FragColor = vec4(col.rgb, col.a * alpha);
           }`;
                   D.forEach((r) => {
@@ -86032,6 +86090,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                         new c.ShaderMaterial({
                           uniforms: {
                             map: { value: r },
+                            uFit: { value: fit(w[D.indexOf(r)]) },
                             uSize: { value: new c.Vector2(i, a) },
                             uRadius: { value: 8 },
                           },
@@ -86297,11 +86356,11 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                     let t = new c.Mesh(
                       new c.PlaneGeometry(1, 1, 116, 1),
                       new c.ShaderMaterial({
-                        uniforms: { map: { value: e } },
+                        uniforms: { map: { value: e }, uFit: { value: fit(w[D.indexOf(e)]) } },
                         vertexShader:
                           "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
                         fragmentShader:
-                          "uniform sampler2D map; varying vec2 vUv; void main(){ vec2 uv=vUv; if(gl_FrontFacing) uv.x=1.0-uv.x; gl_FragColor=texture2D(map,uv); }",
+                          "uniform sampler2D map; " + sample + " varying vec2 vUv; void main(){ vec2 uv=vUv; if(gl_FrontFacing) uv.x=1.0-uv.x; gl_FragColor=artwork(uv); }",
                         side: c.DoubleSide,
                       }),
                     );
@@ -86628,7 +86687,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                           (I.style.opacity = String(q)),
                         H > 0 && !eu)
                       ) {
-                        let e = window.innerWidth < 768 ? 3 : 2,
+                        let e = Math.ceil(k.length / B),
                           t =
                             window.innerWidth < 768 ? 0.22 : i() ? 0.36 : 0.55,
                           r = M() * m,
@@ -86669,7 +86728,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                         G = A,
                         X = W,
                         $ = B;
-                      for (let e = 0; e < 6; e++) {
+                      for (let e = 0; e < k.length; e++) {
                         let t = k[e];
                         if (!t) continue;
                         let r = Math.max(0, Math.min(1, (H - 0.08 * e) / 0.4));
@@ -86683,7 +86742,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                             let t = A,
                               r = W,
                               n = B,
-                              a = window.innerWidth < 768 ? 3 : 2,
+                              a = Math.ceil(k.length / n),
                               o =
                                 window.innerWidth < 768
                                   ? 0.18
@@ -86753,6 +86812,7 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                       eD?.disconnect(),
                       eO && eO.kill(),
                       eR.kill(),
+                      D.forEach(texture => texture.dispose()),
                       p.dispose(),
                       v.traverse((e) => {
                         e instanceof c.Mesh &&
@@ -86838,20 +86898,20 @@ body { margin: 0; color: var(--next-error-text); background: var(--next-error-bg
                             children: (0, t.jsxs)("p", {
                               className: "small text-center md:text-left",
                               children: [
-                                "웹과 그래픽, ",
+                                "이미지 합성과 포스터, ",
                                 (0, t.jsx)("br", {}),
-                                "사진과 타이포그래피의 ",
+                                "미술전시 카드뉴스와 ",
                                 (0, t.jsx)("br", {}),
-                                "다양한 실험.",
+                                "제품 광고.",
                               ],
                             }),
                           }),
                           (0, t.jsx)(r.WordShiftButton, {
                             text: "작업 정보 보기",
                             ariaLabel: "작업 정보 보기",
-                            href: "#other-work-list",
+                            type: "button",
+                            dialogId: "other-work-list",
                             customClass: "relative z-5",
-                            target: "_self",
                           }),
                         ],
                       }),

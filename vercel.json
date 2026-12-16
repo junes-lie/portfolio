@@ -1,0 +1,11 @@
+{
+  "buildCommand": "node tools/release-check.mjs build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/review/:path*",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/:path*",
+      "permanent": false
+    }
+  ]
+}
