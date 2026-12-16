@@ -3,6 +3,156 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/review/behind/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/behind/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/behind",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/behind/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/concept/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/concept/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/concept",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/concept/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/content/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/content/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/content",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/content/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/deosup/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/deosup/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/deosup",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/deosup/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/ieum/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/ieum/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/ieum",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/ieum/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/logo/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/logo/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/logo",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/logo/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/motion/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/motion/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/motion",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/motion/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/openings/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/openings/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/openings",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/openings/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/other/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/other/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/other",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/other/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/profile/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/profile/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/profile",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/profile/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/space/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/space/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/space",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/space/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/walk/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/walk/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/walk",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/walk/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/works/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/works/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/works",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/works/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/world/",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/world/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/review/world",
+      "destination": "https://jisun-portfolio-review.vercel.app/review/world/index.html",
+      "permanent": false
+    },
+    {
       "source": "/review/:path*",
       "destination": "https://jisun-portfolio-review.vercel.app/review/:path*",
       "permanent": false
